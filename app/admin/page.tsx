@@ -4,6 +4,13 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { signOutAction } from "./actions";
+import AdminWorkspace, {
+  type CourseRow,
+  type ResourceRow,
+  type SemesterRow,
+  type SubjectRow,
+  type UniversityRow,
+} from "./AdminWorkspace";
 import { createSupabaseServerClient } from "../lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -65,24 +72,60 @@ async function AdminDashboard() {
     );
   }
 
-  const [universities, courses, subjects, resources] = await Promise.all([
-    supabase.from("universities").select("*", { count: "exact", head: true }),
-    supabase.from("courses").select("*", { count: "exact", head: true }),
-    supabase.from("subjects").select("*", { count: "exact", head: true }),
-    supabase.from("resources").select("*", { count: "exact", head: true }),
-  ]);
-  const counts = [universities, courses, subjects, resources];
-  const countError = counts.find((result) => result.error);
+  const [universitiesResult, coursesResult, semestersResult, subjectsResult, resourcesResult] =
+    await Promise.all([
+      supabase
+        .from("universities")
+        .select("id, slug, name, status, sort_order")
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: true }),
+      supabase
+        .from("courses")
+        .select("id, university_id, slug, name, status, sort_order")
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: true }),
+      supabase
+        .from("semesters")
+        .select("id, course_id, semester_number, status, sort_order")
+        .order("semester_number", { ascending: true }),
+      supabase
+        .from("subjects")
+        .select("id, semester_id, code, name, subject_type, credits, source_notes, status, sort_order")
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: true }),
+      supabase
+        .from("resources")
+        .select(
+          "id, subject_id, programming_skill, dsa_topic, resource_type, title, description, storage_path, external_url, status, sort_order"
+        )
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: false }),
+    ]);
 
-  if (countError?.error) {
-    throw new Error("Could not load content totals from Supabase.", { cause: countError.error });
+  const queryResults = [
+    universitiesResult,
+    coursesResult,
+    semestersResult,
+    subjectsResult,
+    resourcesResult,
+  ];
+  const queryError = queryResults.find((result) => result.error);
+
+  if (queryError?.error) {
+    throw new Error("Could not load content from Supabase.", { cause: queryError.error });
   }
 
+  const universities = (universitiesResult.data ?? []) as UniversityRow[];
+  const courses = (coursesResult.data ?? []) as CourseRow[];
+  const semesters = (semestersResult.data ?? []) as SemesterRow[];
+  const subjects = (subjectsResult.data ?? []) as SubjectRow[];
+  const resources = (resourcesResult.data ?? []) as ResourceRow[];
+
   const contentCounts = [
-    { label: "Universities", count: universities.count },
-    { label: "Courses", count: courses.count },
-    { label: "Subjects", count: subjects.count },
-    { label: "Resources", count: resources.count },
+    { label: "Universities", count: universities.length },
+    { label: "Courses", count: courses.length },
+    { label: "Subjects", count: subjects.length },
+    { label: "Resources", count: resources.length },
   ];
 
   return (
@@ -91,7 +134,7 @@ async function AdminDashboard() {
         <div>
           <p className="eyebrow"><span className="eyebrow-dot" /> ADMIN PORTAL</p>
           <h1>Welcome to <span>CSE Mantra.</span></h1>
-          <p className="admin-description">Your content workspace is connected to Supabase.</p>
+          <p className="admin-description">Manage universities, courses, semesters, subjects, and study resources.</p>
         </div>
         <form action={signOutAction}>
           <button className="admin-secondary-button" type="submit">Sign out</button>
@@ -116,11 +159,18 @@ async function AdminDashboard() {
           {contentCounts.map(({ label, count }) => (
             <article className="admin-stat-card" key={label}>
               <span>{label}</span>
-              <strong>{count ?? 0}</strong>
+              <strong>{count}</strong>
             </article>
           ))}
         </div>
-        <p className="admin-next-step">Database is ready. Content editing and file upload tools can be added next.</p>
+
+        <AdminWorkspace
+          universities={universities}
+          courses={courses}
+          semesters={semesters}
+          subjects={subjects}
+          resources={resources}
+        />
       </section>
     </section>
   );
