@@ -1,14 +1,7 @@
 import Link from "next/link";
-import Image from "next/image";
 import SiteHeader from "./components/SiteHeader";
 import SiteFooter from "./components/SiteFooter";
-import { PROGRAMMING_SKILLS, PROGRAMMING_SKILL_DETAILS } from "./lib/programming";
-
-const programmingLanguages = PROGRAMMING_SKILLS.map((name) => ({
-  name,
-  ...PROGRAMMING_SKILL_DETAILS[name],
-  href: `/programming/${PROGRAMMING_SKILL_DETAILS[name].slug}`,
-}));
+import LanguageExplorer from "./components/LanguageExplorer";
 
 const dsaResources = [
   {
@@ -135,24 +128,7 @@ export default function Home() {
               </div>
               <p className="section-intro">Explore the tools and languages that power the digital world. Pick a language and start building your understanding.</p>
             </div>
-            <div className="language-grid">
-              {programmingLanguages.map((language, index) => (
-                <Link className="language-card" href={language.href} key={language.name}>
-                    <div className="language-icon">
-                      <Image
-                        className="language-logo"
-                        src={language.logo}
-                        alt=""
-                        width={language.width}
-                        height={language.height}
-                        sizes="(max-width: 760px) 26px, 30px"
-                      />
-                    </div>
-                    <div className="language-card-copy"><span className="language-index">0{index + 1} / LANGUAGE</span><h3>{language.name}</h3></div>
-                    <span className="language-arrow" aria-hidden="true"><ArrowIcon /></span>
-                </Link>
-              ))}
-            </div>
+            <LanguageExplorer />
             <p className="more-languages"><span>+</span> More technologies will find their place here.</p>
           </div>
         </section>
