@@ -39,9 +39,12 @@ export default function SiteHeader({ active = "home" }: SiteHeaderProps) {
           <Link className="nav-link" href={homeAnchor("about")}>About</Link>
         </nav>
 
-        <Link className="header-cta" href="/university-portal">
-          Start learning <ArrowIcon />
-        </Link>
+        <div className="header-actions">
+          <Link className="header-admin-link" href="/admin/login">Admin Login</Link>
+          <Link className="header-cta" href="/university-portal">
+            Start learning <ArrowIcon />
+          </Link>
+        </div>
       </div>
     </header>
   );

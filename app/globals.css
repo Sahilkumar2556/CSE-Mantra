@@ -47,6 +47,9 @@ svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.7; stroke
 .nav-link { position: relative; color: #64748a; font-size: 12px; font-weight: 550; white-space: nowrap; transition: color .2s ease; }
 .nav-link:hover, .nav-link.active { color: var(--blue-dark); }
 .nav-link.active::after { position: absolute; right: 0; bottom: -30px; left: 0; height: 2px; content: ""; background: var(--blue); border-radius: 4px 4px 0 0; }
+.header-actions { display: flex; align-items: center; gap: 9px; flex: 0 0 auto; }
+.header-admin-link { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; padding: 0 13px; border: 1px solid #dce7f2; border-radius: 9px; color: var(--blue-dark); background: #f7faff; font-size: 11px; font-weight: 650; white-space: nowrap; transition: border-color .2s ease, color .2s ease, background .2s ease; }
+.header-admin-link:hover { border-color: #b7d0f9; color: #1049a8; background: #eff5ff; }
 .header-cta { display: inline-flex; align-items: center; gap: 10px; padding: 11px 15px; border: 1px solid #dce7f2; border-radius: 9px; color: #18324e; font-size: 11px; font-weight: 650; white-space: nowrap; transition: border-color .2s ease, color .2s ease, background .2s ease; }
 .header-cta:hover { border-color: #b7d0f9; color: var(--blue-dark); background: #f8fbff; }
 .header-cta svg, .button svg, .text-link svg, .card-link svg, .footer-contact a svg { width: 15px; height: 15px; }
@@ -253,7 +256,9 @@ svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.7; stroke
   .header-inner { width: calc(100% - 36px); min-height: unset; flex-wrap: wrap; gap: 0; padding: 14px 0 9px; }
   .brand-logo { width: 108px; }
   .brand-name { font-size: 16px; }
-  .header-cta { min-height: 35px; margin-left: auto; padding: 0 10px; font-size: 9px; }
+  .header-actions { gap: 7px; margin-left: auto; }
+  .header-admin-link { min-height: 35px; padding-inline: 9px; font-size: 9px; }
+  .header-cta { min-height: 35px; margin-left: 0; padding: 0 10px; font-size: 9px; }
   .main-nav { order: 3; width: calc(100% + 36px); gap: 23px; overflow-x: auto; margin: 12px -18px 0; padding: 11px 18px 4px; scrollbar-width: none; }
   .main-nav::-webkit-scrollbar { display: none; }
   .nav-link { font-size: 10px; }
@@ -321,6 +326,7 @@ svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.7; stroke
   .header-inner { width: calc(100% - 28px); }
   .brand { gap: 8px; }
   .brand-name { font-size: 14px; }
+  .header-admin-link { padding-inline: 8px; font-size: 8px; }
   .header-cta { gap: 6px; padding-inline: 8px; font-size: 8px; }
   .main-nav { width: calc(100% + 28px); gap: 18px; margin-inline: -14px; padding-inline: 14px; }
   .hero-actions { align-items: flex-start; flex-direction: column; }
