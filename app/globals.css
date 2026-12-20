@@ -455,6 +455,12 @@ svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.7; stroke
 .video-category-button span { display: grid; min-width: 19px; height: 19px; place-items: center; padding-inline: 4px; border-radius: 10px; color: #8091a4; background: #f1f4f7; font-family: var(--font-code); font-size: 8px; }
 .video-category-button.is-active span { color: #fff; background: var(--blue); }
 .video-recommendation-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.published-resource-list { display: grid; gap: 11px; }
+.published-resource-card { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; gap: 15px; min-height: 82px; padding: 15px 17px; border: 1px solid #e6edf3; border-radius: 12px; background: #fff; box-shadow: 0 7px 20px rgb(31 61 94 / 4%); }
+.published-resource-type { display: inline-flex; min-height: 28px; align-items: center; justify-content: center; border: 1px solid #e0ebfb; border-radius: 8px; color: var(--blue-dark); background: #f3f7ff; font-size: 8px; font-weight: 700; }
+.published-resource-copy { min-width: 0; }
+.published-resource-copy h3 { overflow: hidden; margin: 0; color: #2c435c; font-size: 12px; font-weight: 670; text-overflow: ellipsis; white-space: nowrap; }
+.published-resource-copy p { margin: 6px 0 0; color: #8290a0; font-size: 9px; line-height: 1.5; }
 .video-recommendation-card { min-width: 0; overflow: hidden; border: 1px solid #e6edf3; border-radius: 13px; background: #fff; box-shadow: 0 8px 24px rgb(31 61 94 / 5%); }
 .video-thumbnail-frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #f0f4f8; }
 .video-thumbnail-image { object-fit: cover; }
@@ -499,6 +505,9 @@ svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.7; stroke
   .video-recommendation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
   .video-recommendation-content { padding: 13px; }
   .video-recommendation-content h3 { font-size: 11px; }
+  .published-resource-card { grid-template-columns: 52px minmax(0, 1fr); gap: 10px; padding: 13px; }
+  .published-resource-type { min-height: 25px; }
+  .published-resource-card .video-watch-link { grid-column: 2; justify-self: start; }
 }
 
 @media (max-width: 380px) {
@@ -510,6 +519,7 @@ svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.7; stroke
   .python-resource-card { grid-template-columns: 40px 1fr auto; }
   .python-resource-card .python-resource-status { grid-column: auto; margin-top: 0; }
   .video-recommendation-grid { grid-template-columns: 1fr; }
+  .published-resource-card { grid-template-columns: 44px minmax(0, 1fr); }
 }
 
 /* University Portal flow */

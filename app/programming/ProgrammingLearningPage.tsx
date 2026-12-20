@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import SiteFooter from "../components/SiteFooter";
 import SiteHeader from "../components/SiteHeader";
-import VideoSuggestionsSection from "../components/VideoSuggestionsSection";
-import { videoRecommendations } from "../lib/video-recommendations";
+import PublishedProgrammingResources from "./PublishedProgrammingResources";
 import {
   PROGRAMMING_SKILL_DETAILS,
   PROGRAMMING_TOPICS,
@@ -16,9 +16,6 @@ type ProgrammingLearningPageProps = {
 
 export default function ProgrammingLearningPage({ skill }: ProgrammingLearningPageProps) {
   const skillDetails = PROGRAMMING_SKILL_DETAILS[skill];
-  const recommendations = videoRecommendations.filter(
-    (recommendation) => recommendation.skill === skill
-  );
 
   return (
     <>
@@ -68,26 +65,9 @@ export default function ProgrammingLearningPage({ skill }: ProgrammingLearningPa
             </div>
           </section>
 
-          <section className="python-learning-section" aria-labelledby="programming-notes-heading">
-            <div className="python-section-heading">
-              <p className="python-section-label">02 <span>STUDY MATERIAL</span></p>
-              <h2 id="programming-notes-heading">Notes</h2>
-            </div>
-            <div className="python-resource-grid">
-              {["Notes", "PDF Resources"].map((resource) => (
-                <article className="python-resource-card" key={resource}>
-                  <span className="python-resource-mark" aria-hidden="true">{resource === "Notes" ? "N" : "PDF"}</span>
-                  <div>
-                    <h3>{resource}</h3>
-                    <p>Resources will appear here when they are available.</p>
-                  </div>
-                  <span className="python-resource-status">COMING SOON</span>
-                </article>
-              ))}
-            </div>
-          </section>
-
-          <VideoSuggestionsSection recommendations={recommendations} />
+          <Suspense fallback={<p className="admin-loading">Loading published learning resources...</p>}>
+            <PublishedProgrammingResources skill={skill} />
+          </Suspense>
         </div>
       </main>
 

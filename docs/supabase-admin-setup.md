@@ -6,6 +6,8 @@ In the Supabase dashboard, open **SQL Editor**, create a new query, paste the co
 
 The migration creates the university/course/semester/subject/resource tables, row-level security policies, and a private `cse-mantra-resources` Storage bucket. Public database reads are limited to published content; writes and draft reads require an admin account.
 
+For published programming resources uploaded as files to appear on the public learning pages, also run `supabase/migrations/20261220161500_public_published_programming_files.sql` in the SQL Editor. It allows public access only to files referenced by published programming resources; files remain private otherwise.
+
 ## 2. Create the first admin account
 
 1. In Supabase, open **Authentication → Users** and add an administrator using an email and a strong password.
