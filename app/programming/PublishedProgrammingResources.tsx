@@ -1,5 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
 import { connection } from "next/server";
+import VideoResourcesSection, {
+  type VideoResourceItem,
+} from "../components/VideoResourcesSection";
+import type { VideoCategory } from "../lib/video-recommendations";
 import type { ProgrammingSkill } from "../lib/programming";
 
 type ProgrammingResource = {
@@ -7,6 +11,7 @@ type ProgrammingResource = {
   title: string;
   description: string | null;
   resource_type: "syllabus" | "notes" | "video" | "pyq" | "other";
+  video_category: VideoCategory | null;
   storage_path: string | null;
   external_url: string | null;
   sort_order: number;
@@ -80,7 +85,7 @@ export default async function PublishedProgrammingResources({
 
   const { data, error } = await supabase
     .from("resources")
-    .select("id, title, description, resource_type, storage_path, external_url, sort_order")
+    .select("id, title, description, resource_type, video_category, storage_path, external_url, sort_order")
     .eq("programming_skill", skill)
     .eq("status", "published")
     .order("sort_order", { ascending: true })
@@ -115,7 +120,18 @@ export default async function PublishedProgrammingResources({
     (resource): resource is { resource: ProgrammingResource; href: string } => resource !== null
   );
   const studyResources = visibleResources.filter(({ resource }) => resource.resource_type !== "video");
-  const videos = visibleResources.filter(({ resource }) => resource.resource_type === "video");
+  const videos: VideoResourceItem[] = visibleResources.flatMap(({ resource, href }) =>
+    resource.resource_type === "video" && resource.video_category
+      ? [{
+          id: resource.id,
+          title: resource.title,
+          description: resource.description,
+          video_category: resource.video_category,
+          href,
+          isFile: Boolean(resource.storage_path),
+        }]
+      : []
+  );
 
   return (
     <>
@@ -143,18 +159,10 @@ export default async function PublishedProgrammingResources({
           <p className="python-section-label">03 <span>WATCH &amp; LEARN</span></p>
           <h2 id="python-videos-heading">Video Suggestions</h2>
         </div>
-        {videos.length > 0 ? (
-          <div className="published-resource-list">
-            {videos.map(({ resource, href }) => (
-              <ResourceCard key={resource.id} resource={resource} href={href} />
-            ))}
-          </div>
-        ) : (
-          <div className="video-suggestions-empty">
-            <h3>No video recommendations yet</h3>
-            <p>Published {skill} video links will appear here.</p>
-          </div>
-        )}
+        <VideoResourcesSection
+          videos={videos}
+          emptyMessage={`Published ${skill} videos in this category will appear here.`}
+        />
       </section>
     </>
   );

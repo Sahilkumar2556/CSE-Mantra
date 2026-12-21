@@ -2,6 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "../lib/supabase/server";
+import {
+  VIDEO_CATEGORIES,
+  type VideoCategory,
+} from "../lib/video-recommendations";
 
 export type ActionState = {
   ok?: boolean;
@@ -226,6 +230,7 @@ export async function createResourceAction(payload: {
   programmingSkill?: string;
   dsaTopic?: string;
   resourceType: string;
+  videoCategory?: string;
   title: string;
   description?: string;
   sourceType: "file" | "url";
@@ -240,11 +245,18 @@ export async function createResourceAction(payload: {
   const title = payload.title.trim();
   const description = payload.description?.trim() || null;
   const resource_type = payload.resourceType.trim();
+  const video_category =
+    payload.videoCategory && VIDEO_CATEGORIES.some((category) => category === payload.videoCategory)
+      ? payload.videoCategory
+      : null;
   const status = STATUS_VALUES.has(payload.status) ? payload.status : "draft";
   const sort_order = Number.isFinite(payload.sortOrder) ? Math.trunc(payload.sortOrder) : 0;
 
   if (!title) return { error: "Enter a resource title." };
   if (!RESOURCE_TYPES.has(resource_type)) return { error: "Select a valid resource type." };
+  if (resource_type === "video" && !video_category) {
+    return { error: "Select a category for this video." };
+  }
 
   let subject_id: string | null = null;
   let programming_skill: string | null = null;
@@ -281,6 +293,7 @@ export async function createResourceAction(payload: {
     programming_skill,
     dsa_topic,
     resource_type,
+    video_category,
     title,
     description,
     storage_path,
@@ -298,6 +311,35 @@ export async function createResourceAction(payload: {
 
   revalidatePath("/admin");
   return { ok: true, message: `Saved resource "${title}".` };
+}
+
+export async function updateVideoCategoryAction(
+  resourceId: string,
+  category: VideoCategory
+): Promise<ActionState> {
+  const auth = await requireAdmin();
+  if ("error" in auth) return { error: auth.error };
+  if (!VIDEO_CATEGORIES.some((validCategory) => validCategory === category)) {
+    return { error: "Select a valid video category." };
+  }
+
+  const { data, error } = await auth.supabase
+    .from("resources")
+    .update({ video_category: category })
+    .eq("id", resourceId)
+    .eq("resource_type", "video")
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    return { error: formatDbError(error, "Could not update the video category.") };
+  }
+  if (!data) {
+    return { error: "Video resource was not found." };
+  }
+
+  revalidatePath("/admin");
+  return { ok: true, message: "Video category updated." };
 }
 
 type ManagedTable = "universities" | "courses" | "semesters" | "subjects" | "resources";

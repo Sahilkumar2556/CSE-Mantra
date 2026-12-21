@@ -3,14 +3,20 @@ import { PROGRAMMING_SKILLS, type ProgrammingSkill } from "./programming";
 export const VIDEO_SKILLS = PROGRAMMING_SKILLS;
 
 export const VIDEO_CATEGORIES = [
-  "Complete Playlist",
-  "One Shot",
-  "Revision",
+  "one_shot",
+  "playlist",
+  "revision",
 ] as const;
 
 export type VideoSkill = ProgrammingSkill;
 export type VideoCategory = (typeof VIDEO_CATEGORIES)[number];
 export type VideoStatus = "draft" | "published";
+
+export const VIDEO_CATEGORY_LABELS: Record<VideoCategory, string> = {
+  one_shot: "One Shot",
+  playlist: "Playlist",
+  revision: "Revision",
+};
 
 export type VideoRecommendation = {
   id: string;

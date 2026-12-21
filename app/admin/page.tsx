@@ -96,7 +96,7 @@ async function AdminDashboard() {
       supabase
         .from("resources")
         .select(
-          "id, subject_id, programming_skill, dsa_topic, resource_type, title, description, storage_path, external_url, status, sort_order"
+          "id, subject_id, programming_skill, dsa_topic, resource_type, video_category, title, description, storage_path, external_url, status, sort_order"
         )
         .order("sort_order", { ascending: true })
         .order("created_at", { ascending: false }),

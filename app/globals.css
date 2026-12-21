@@ -403,6 +403,7 @@ svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.7; stroke
 .admin-status-pill.is-published { color: #18845b; background: #eaf7f0; }
 .admin-status-pill.is-draft { color: #8a6407; background: #fff8e6; }
 .admin-mini-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 29px; padding: 0 10px; border: 1px solid #dfe7ef; border-radius: 7px; color: #435970; background: #fff; font: inherit; font-size: 10px; font-weight: 600; cursor: pointer; text-decoration: none; }
+.admin-mini-select { min-height: 29px; max-width: 115px; padding: 0 7px; border: 1px solid #dfe7ef; border-radius: 7px; color: #435970; background: #fff; font: inherit; font-size: 10px; }
 .admin-mini-btn:hover { border-color: #b7c8dc; background: #f7faff; }
 .admin-mini-btn.is-danger { color: #b42318; border-color: #f4d3d0; }
 .admin-mini-btn.is-danger:hover { background: #fef3f2; }
@@ -578,6 +579,10 @@ svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.7; stroke
 .semester-card h3 { position: relative; z-index: 1; margin: auto 0 0; padding-top: 25px; color: #253b54; font-size: 17px; font-weight: 620; letter-spacing: -.035em; }
 .semester-accent { position: absolute; right: -14px; bottom: -32px; width: 92px; height: 92px; border: 1px solid #dce9fb; border-radius: 50%; }
 .semester-card:nth-child(3n) .semester-accent { border-color: #d7eee3; }
+.semester-accent svg { position: absolute; top: 22px; left: 32px; width: 28px; height: 28px; color: #6484b2; stroke-width: 1.6; transition: color .22s ease, transform .22s ease; }
+.semester-card:nth-child(3n) .semester-accent svg { color: #50a47e; }
+.semester-card:hover .semester-accent svg { transform: scale(1.12); color: #2563eb; }
+.semester-card:nth-child(3n):hover .semester-accent svg { color: #23865b; }
 
 @media (max-width: 1000px) {
   .semester-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

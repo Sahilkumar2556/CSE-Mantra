@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import {
   VIDEO_CATEGORIES,
+  VIDEO_CATEGORY_LABELS,
   type VideoCategory,
   type VideoRecommendation,
 } from "../lib/video-recommendations";
@@ -128,7 +129,7 @@ export default function VideoSuggestionsSection({
             key={category}
             onClick={() => setActiveCategory(category)}
           >
-            {category}
+            {VIDEO_CATEGORY_LABELS[category]}
             <span>{categoryCounts.get(category) ?? 0}</span>
           </button>
         ))}
@@ -144,7 +145,7 @@ export default function VideoSuggestionsSection({
         <div className="video-suggestions-empty">
           <span className="video-empty-icon"><PlayIcon /></span>
           <h3>No video recommendations yet</h3>
-          <p>{activeCategory} videos will appear here when recommendations are available.</p>
+          <p>{VIDEO_CATEGORY_LABELS[activeCategory]} videos will appear here when recommendations are available.</p>
         </div>
       )}
     </section>

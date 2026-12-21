@@ -11,8 +11,14 @@ import {
   createUniversityAction,
   deleteRecordAction,
   toggleStatusAction,
+  updateVideoCategoryAction,
   type ActionState,
 } from "./content-actions";
+import {
+  VIDEO_CATEGORIES,
+  VIDEO_CATEGORY_LABELS,
+  type VideoCategory,
+} from "../lib/video-recommendations";
 
 export type UniversityRow = {
   id: string;
@@ -57,6 +63,7 @@ export type ResourceRow = {
   programming_skill: string | null;
   dsa_topic: string | null;
   resource_type: "syllabus" | "notes" | "video" | "pyq" | "other";
+  video_category: VideoCategory | null;
   title: string;
   description: string | null;
   storage_path: string | null;
@@ -162,6 +169,7 @@ export default function AdminWorkspace({
   // Resource form state (supports direct browser upload to Supabase Storage)
   const [targetType, setTargetType] = useState<"subject" | "programming" | "dsa">("subject");
   const [sourceType, setSourceType] = useState<"file" | "url">("file");
+  const [resourceType, setResourceType] = useState<ResourceRow["resource_type"]>("notes");
   const [resourceState, setResourceState] = useState<ActionState>(null);
   const [uploadingResource, setUploadingResource] = useState(false);
 
@@ -317,6 +325,7 @@ export default function AdminWorkspace({
         programmingSkill,
         dsaTopic,
         resourceType,
+        videoCategory: String(formData.get("video_category") ?? ""),
         title,
         description,
         sourceType,
@@ -329,6 +338,7 @@ export default function AdminWorkspace({
       setResourceState(result);
       if (result?.ok) {
         form.reset();
+        setResourceType("notes");
       }
     } catch (error) {
       setResourceState({
@@ -337,6 +347,14 @@ export default function AdminWorkspace({
     } finally {
       setUploadingResource(false);
     }
+  }
+
+  function handleVideoCategoryChange(resourceId: string, category: VideoCategory) {
+    setActionFeedback(null);
+    startMutation(async () => {
+      const result = await updateVideoCategoryAction(resourceId, category);
+      setActionFeedback(result);
+    });
   }
 
   const tabs: Array<{ key: TabKey; label: string; count: number }> = [
@@ -774,12 +792,31 @@ export default function AdminWorkspace({
 
               <label>
                 Resource type
-                <select name="resource_type" defaultValue="notes">
+                <select
+                  name="resource_type"
+                  value={resourceType}
+                  onChange={(event) =>
+                    setResourceType(event.target.value as ResourceRow["resource_type"])
+                  }
+                >
                   {RESOURCE_TYPES.map((type) => (
                     <option key={type.value} value={type.value}>{type.label}</option>
                   ))}
                 </select>
               </label>
+
+              {resourceType === "video" && (
+                <label>
+                  Video category
+                  <select name="video_category" defaultValue="playlist" required>
+                    {VIDEO_CATEGORIES.map((category) => (
+                      <option key={category} value={category}>
+                        {VIDEO_CATEGORY_LABELS[category]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
 
               <label>
                 Title
@@ -859,7 +896,11 @@ export default function AdminWorkspace({
                     <div>
                       <strong>{resource.title}</strong>
                       <span className="admin-item-meta">
-                        {resource.resource_type.toUpperCase()} · {getResourceTargetLabel(resource)} ·{" "}
+                        {resource.resource_type.toUpperCase()}
+                        {resource.video_category
+                          ? ` · ${VIDEO_CATEGORY_LABELS[resource.video_category]}`
+                          : ""}
+                        {" · "}{getResourceTargetLabel(resource)} ·{" "}
                         {resource.storage_path ? "Uploaded file" : "External link"}
                       </span>
                     </div>
@@ -867,6 +908,29 @@ export default function AdminWorkspace({
                       <span className={`admin-status-pill is-${resource.status}`}>
                         {resource.status}
                       </span>
+                      {resource.resource_type === "video" && (
+                        <select
+                          className="admin-mini-select"
+                          aria-label={`Video category for ${resource.title}`}
+                          value={resource.video_category ?? ""}
+                          disabled={isMutating}
+                          onChange={(event) =>
+                            handleVideoCategoryChange(
+                              resource.id,
+                              event.target.value as VideoCategory
+                            )
+                          }
+                        >
+                          {!resource.video_category && (
+                            <option value="" disabled>Choose category</option>
+                          )}
+                          {VIDEO_CATEGORIES.map((category) => (
+                            <option key={category} value={category}>
+                              {VIDEO_CATEGORY_LABELS[category]}
+                            </option>
+                          ))}
+                        </select>
+                      )}
                       {resource.storage_path ? (
                         <button
                           type="button"
