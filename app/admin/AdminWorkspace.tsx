@@ -10,6 +10,7 @@ import {
   createSubjectAction,
   createUniversityAction,
   deleteRecordAction,
+  setupMakautSemestersAction,
   toggleStatusAction,
   updateVideoCategoryAction,
   type ActionState,
@@ -19,6 +20,7 @@ import {
   VIDEO_CATEGORY_LABELS,
   type VideoCategory,
 } from "../lib/video-recommendations";
+import SubjectResourcePanel from "./SubjectResourcePanel";
 
 export type UniversityRow = {
   id: string;
@@ -145,7 +147,8 @@ export default function AdminWorkspace({
   subjects,
   resources,
 }: AdminWorkspaceProps) {
-  const [activeTab, setActiveTab] = useState<TabKey>("resources");
+  const [activeTab, setActiveTab] = useState<TabKey>("subjects");
+  const [expandedSubjectId, setExpandedSubjectId] = useState<string | null>(null);
   const [actionFeedback, setActionFeedback] = useState<ActionState>(null);
   const [isMutating, startMutation] = useTransition();
 
@@ -357,9 +360,17 @@ export default function AdminWorkspace({
     });
   }
 
+  function handleQuickSetup() {
+    setActionFeedback(null);
+    startMutation(async () => {
+      const result = await setupMakautSemestersAction();
+      setActionFeedback(result);
+    });
+  }
+
   const tabs: Array<{ key: TabKey; label: string; count: number }> = [
-    { key: "resources", label: "Resources", count: resources.length },
     { key: "subjects", label: "Subjects", count: subjects.length },
+    { key: "resources", label: "Resources", count: resources.length },
     { key: "semesters", label: "Semesters", count: semesters.length },
     { key: "courses", label: "Courses", count: courses.length },
     { key: "universities", label: "Universities", count: universities.length },
@@ -635,7 +646,28 @@ export default function AdminWorkspace({
           <form className="admin-editor-form" action={subjectFormAction}>
             <h3>Add subject</h3>
             {semesters.length === 0 ? (
-              <p className="admin-empty">Add a semester first before creating subjects.</p>
+              <div className="admin-setup-box">
+                <p className="admin-empty">
+                  No semesters found yet. First create <strong>University → Course → Semester</strong>, or click the quick setup button below to automatically create <strong>MAKAUT · B.Tech CSE · Semesters 1–8</strong>.
+                </p>
+                <div className="admin-setup-actions">
+                  <button
+                    type="button"
+                    className="button button-primary admin-submit-btn"
+                    disabled={isMutating}
+                    onClick={handleQuickSetup}
+                  >
+                    {isMutating ? "Setting up..." : "Quick Setup: MAKAUT B.Tech CSE (Sem 1–8)"}
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-mini-btn"
+                    onClick={() => setActiveTab("universities")}
+                  >
+                    Add manually instead
+                  </button>
+                </div>
+              </div>
             ) : (
               <>
                 <div className="admin-form-grid">
@@ -693,38 +725,88 @@ export default function AdminWorkspace({
               <ul className="admin-item-list">
                 {subjects.map((subject) => {
                   const sem = semesterMap.get(subject.semester_id);
+                  const subjectResources = resources.filter(
+                    (resource) => resource.subject_id === subject.id
+                  );
+                  const notesCount = subjectResources.filter(
+                    (resource) => resource.resource_type === "notes"
+                  ).length;
+                  const pyqCount = subjectResources.filter(
+                    (resource) => resource.resource_type === "pyq"
+                  ).length;
+                  const videoCount = subjectResources.filter(
+                    (resource) => resource.resource_type === "video"
+                  ).length;
+                  const isExpanded = expandedSubjectId === subject.id;
+
                   return (
-                    <li key={subject.id} className="admin-item-row">
-                      <div>
-                        <strong>
-                          {subject.code ? `${subject.code} — ` : ""}
-                          {subject.name}
-                        </strong>
-                        <span className="admin-item-meta">
-                          {sem ? getSemesterLabel(sem) : "Unknown semester"}
-                          {subject.subject_type ? ` · ${subject.subject_type}` : ""}
-                          {subject.credits != null ? ` · ${subject.credits} cr` : ""}
-                        </span>
+                    <li
+                      key={subject.id}
+                      className={`admin-subject-card${isExpanded ? " is-expanded" : ""}`}
+                    >
+                      <div className="admin-item-row admin-subject-row">
+                        <div>
+                          <strong>
+                            {subject.code ? `${subject.code} — ` : ""}
+                            {subject.name}
+                          </strong>
+                          <span className="admin-item-meta">
+                            {sem ? getSemesterLabel(sem) : "Unknown semester"}
+                            {subject.subject_type ? ` · ${subject.subject_type}` : ""}
+                            {subject.credits != null ? ` · ${subject.credits} cr` : ""}
+                          </span>
+                          <div className="admin-subject-counts">
+                            <span>Notes: {notesCount}</span>
+                            <span>PYQ: {pyqCount}</span>
+                            <span>Video: {videoCount}</span>
+                          </div>
+                        </div>
+                        <div className="admin-item-actions">
+                          <span className={`admin-status-pill is-${subject.status}`}>{subject.status}</span>
+                          <button
+                            type="button"
+                            className={`admin-mini-btn${isExpanded ? " is-primary-outline" : ""}`}
+                            aria-expanded={isExpanded}
+                            onClick={() =>
+                              setExpandedSubjectId(isExpanded ? null : subject.id)
+                            }
+                          >
+                            {isExpanded ? "Hide uploads" : "Notes / PYQ / Video"}
+                          </button>
+                          <button
+                            type="button"
+                            className="admin-mini-btn"
+                            disabled={isMutating}
+                            onClick={() => handleToggleStatus("subjects", subject.id, subject.status)}
+                          >
+                            {subject.status === "published" ? "Set draft" : "Publish"}
+                          </button>
+                          <button
+                            type="button"
+                            className="admin-mini-btn is-danger"
+                            disabled={isMutating}
+                            onClick={() => handleDelete("subjects", subject.id, subject.name)}
+                          >
+                            Delete
+                          </button>
+                        </div>
                       </div>
-                      <div className="admin-item-actions">
-                        <span className={`admin-status-pill is-${subject.status}`}>{subject.status}</span>
-                        <button
-                          type="button"
-                          className="admin-mini-btn"
-                          disabled={isMutating}
-                          onClick={() => handleToggleStatus("subjects", subject.id, subject.status)}
-                        >
-                          {subject.status === "published" ? "Set draft" : "Publish"}
-                        </button>
-                        <button
-                          type="button"
-                          className="admin-mini-btn is-danger"
-                          disabled={isMutating}
-                          onClick={() => handleDelete("subjects", subject.id, subject.name)}
-                        >
-                          Delete
-                        </button>
-                      </div>
+
+                      {isExpanded && (
+                        <SubjectResourcePanel
+                          subject={subject}
+                          resources={subjectResources}
+                          isMutating={isMutating}
+                          onPreviewFile={handlePreviewFile}
+                          onToggleStatus={(id, status) =>
+                            handleToggleStatus("resources", id, status)
+                          }
+                          onDelete={(id, title, storagePath) =>
+                            handleDelete("resources", id, title, storagePath)
+                          }
+                          onFeedback={setActionFeedback}
+                        />
+                      )}
                     </li>
                   );
                 })}

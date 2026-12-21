@@ -407,7 +407,25 @@ svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.7; stroke
 .admin-mini-btn:hover { border-color: #b7c8dc; background: #f7faff; }
 .admin-mini-btn.is-danger { color: #b42318; border-color: #f4d3d0; }
 .admin-mini-btn.is-danger:hover { background: #fef3f2; }
+.admin-mini-btn.is-primary-outline { color: var(--blue-dark); border-color: #91b3ea; background: #f0f6ff; }
 .admin-mini-btn:disabled { cursor: wait; opacity: .6; }
+.admin-subject-card { border: 1px solid #e7edf3; border-radius: 12px; background: #fff; overflow: hidden; }
+.admin-subject-card.is-expanded { border-color: #b7cef0; box-shadow: 0 8px 24px rgb(32 70 115 / 6%); }
+.admin-subject-row { border: 0; border-radius: 0; }
+.admin-subject-counts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
+.admin-subject-counts span { padding: 2px 7px; border-radius: 999px; color: #4a6078; background: #f1f5fa; font-size: 9px; font-weight: 600; }
+.admin-subject-drawer { display: grid; gap: 14px; padding: 16px; border-top: 1px solid #e7edf3; background: #f8fbff; }
+.admin-subtabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.admin-subtab { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid #d9e3ee; border-radius: 8px; color: #40556d; background: #fff; font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
+.admin-subtab span { padding: 1px 6px; border-radius: 999px; color: #64778c; background: #eef3f8; font-size: 9px; }
+.admin-subtab.is-active { border-color: var(--blue); color: #fff; background: var(--blue); }
+.admin-subtab.is-active span { color: var(--blue-dark); background: #fff; }
+.admin-subject-upload-form { padding: 14px; border: 1px solid #e2eaf3; border-radius: 10px; background: #fff; }
+.admin-subject-resource-list { display: grid; gap: 8px; }
+.admin-setup-box { display: grid; gap: 12px; padding: 14px; border: 1px dashed #b7cef0; border-radius: 10px; background: #f4f9ff; }
+.admin-setup-box .admin-empty { color: #3c546e; line-height: 1.6; }
+.admin-setup-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.admin-setup-actions .admin-submit-btn { margin-top: 0; }
 
 @media (max-width: 600px) {
   .admin-page { padding: 20px; }

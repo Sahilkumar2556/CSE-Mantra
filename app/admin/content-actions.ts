@@ -400,3 +400,110 @@ export async function createSignedPreviewUrlAction(storagePath: string) {
 
   return { url: data.signedUrl };
 }
+
+export async function setupMakautSemestersAction(): Promise<ActionState> {
+  const auth = await requireAdmin();
+  if ("error" in auth) return { error: auth.error };
+
+  // 1. Find or create MAKAUT university
+  const { data: existingUniversity, error: uniLookupError } = await auth.supabase
+    .from("universities")
+    .select("id")
+    .eq("slug", "makaut")
+    .maybeSingle();
+
+  let university = existingUniversity;
+
+  if (uniLookupError) {
+    return { error: formatDbError(uniLookupError, "Could not check universities.") };
+  }
+
+  if (!university) {
+    const { data: insertedUni, error: uniInsertError } = await auth.supabase
+      .from("universities")
+      .insert({
+        name: "MAKAUT",
+        slug: "makaut",
+        status: "published",
+        sort_order: 1,
+      })
+      .select("id")
+      .single();
+
+    if (uniInsertError || !insertedUni) {
+      return { error: formatDbError(uniInsertError, "Could not create MAKAUT university.") };
+    }
+    university = insertedUni;
+  }
+
+  // 2. Find or create B.Tech CSE course
+  const { data: existingCourse, error: courseLookupError } = await auth.supabase
+    .from("courses")
+    .select("id")
+    .eq("university_id", university.id)
+    .eq("slug", "btech-cse")
+    .maybeSingle();
+
+  let course = existingCourse;
+
+  if (courseLookupError) {
+    return { error: formatDbError(courseLookupError, "Could not check courses.") };
+  }
+
+  if (!course) {
+    const { data: insertedCourse, error: courseInsertError } = await auth.supabase
+      .from("courses")
+      .insert({
+        university_id: university.id,
+        name: "B.Tech CSE",
+        slug: "btech-cse",
+        status: "published",
+        sort_order: 1,
+      })
+      .select("id")
+      .single();
+
+    if (courseInsertError || !insertedCourse) {
+      return { error: formatDbError(courseInsertError, "Could not create B.Tech CSE course.") };
+    }
+    course = insertedCourse;
+  }
+
+  // 3. Create any missing semesters (1-8)
+  const { data: existingSemesters, error: semLookupError } = await auth.supabase
+    .from("semesters")
+    .select("semester_number")
+    .eq("course_id", course.id);
+
+  if (semLookupError) {
+    return { error: formatDbError(semLookupError, "Could not check existing semesters.") };
+  }
+
+  const existingNumbers = new Set(
+    (existingSemesters ?? []).map((row) => row.semester_number)
+  );
+  const missingSemesters = [1, 2, 3, 4, 5, 6, 7, 8]
+    .filter((num) => !existingNumbers.has(num))
+    .map((num) => ({
+      course_id: course.id,
+      semester_number: num,
+      status: "published",
+      sort_order: num,
+    }));
+
+  if (missingSemesters.length > 0) {
+    const { error: semInsertError } = await auth.supabase
+      .from("semesters")
+      .insert(missingSemesters);
+
+    if (semInsertError) {
+      return { error: formatDbError(semInsertError, "Could not create semesters.") };
+    }
+  }
+
+  revalidatePath("/admin");
+  return {
+    ok: true,
+    message: "MAKAUT · B.Tech CSE · Semesters 1–8 are ready! Now you can add subjects.",
+  };
+}
