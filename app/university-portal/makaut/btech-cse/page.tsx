@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import PortalShell from "../../../components/PortalShell";
 
 export const metadata: Metadata = {
@@ -106,15 +107,22 @@ export default function BTechCseSemestersPage() {
         </div>
 
         <div className="semester-grid" aria-label="Eight semesters">
-          {semesters.map((semester, index) => (
-            <article className="semester-card" key={semester.title}>
-              <span className="semester-number">0{index + 1}</span>
-              <h3>{semester.title}</h3>
-              <span className="semester-accent" aria-hidden="true">
-                <SemesterIcon name={semester.icon} />
-              </span>
-            </article>
-          ))}
+          {semesters.map((semester, index) => {
+            const semesterNumber = index + 1;
+            return (
+              <Link
+                className="semester-card semester-card-link"
+                href={`/university-portal/makaut/btech-cse/semester-${semesterNumber}`}
+                key={semester.title}
+              >
+                <span className="semester-number">0{semesterNumber}</span>
+                <h3>{semester.title}</h3>
+                <span className="semester-accent" aria-hidden="true">
+                  <SemesterIcon name={semester.icon} />
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </section>
     </PortalShell>

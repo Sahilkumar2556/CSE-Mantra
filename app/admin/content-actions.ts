@@ -91,6 +91,11 @@ async function requireAdmin() {
   return { supabase, user, role: admin.role };
 }
 
+function revalidateContentPaths() {
+  revalidatePath("/admin");
+  revalidatePath("/university-portal/makaut/btech-cse", "layout");
+}
+
 export async function createUniversityAction(
   _previousState: ActionState,
   formData: FormData
@@ -115,7 +120,7 @@ export async function createUniversityAction(
     return { error: formatDbError(error, "Could not add university.") };
   }
 
-  revalidatePath("/admin");
+  revalidateContentPaths();
   return { ok: true, message: `Added university "${name}".` };
 }
 
@@ -143,7 +148,7 @@ export async function createCourseAction(
     return { error: formatDbError(error, "Could not add course.") };
   }
 
-  revalidatePath("/admin");
+  revalidateContentPaths();
   return { ok: true, message: `Added course "${name}".` };
 }
 
@@ -173,7 +178,7 @@ export async function createSemesterAction(
     return { error: formatDbError(error, "Could not add semester.") };
   }
 
-  revalidatePath("/admin");
+  revalidateContentPaths();
   return { ok: true, message: `Added Semester ${semester_number}.` };
 }
 
@@ -220,7 +225,7 @@ export async function createSubjectAction(
     return { error: formatDbError(error, "Could not add subject.") };
   }
 
-  revalidatePath("/admin");
+  revalidateContentPaths();
   return { ok: true, message: `Added subject "${name}".` };
 }
 
@@ -309,7 +314,7 @@ export async function createResourceAction(payload: {
     return { error: formatDbError(error, "Could not save resource.") };
   }
 
-  revalidatePath("/admin");
+  revalidateContentPaths();
   return { ok: true, message: `Saved resource "${title}".` };
 }
 
@@ -338,7 +343,7 @@ export async function updateVideoCategoryAction(
     return { error: "Video resource was not found." };
   }
 
-  revalidatePath("/admin");
+  revalidateContentPaths();
   return { ok: true, message: "Video category updated." };
 }
 
@@ -361,7 +366,7 @@ export async function toggleStatusAction(
     return { error: formatDbError(error, "Could not update status.") };
   }
 
-  revalidatePath("/admin");
+  revalidateContentPaths();
   return { ok: true, message: `Status updated to ${nextStatus}.` };
 }
 
@@ -382,7 +387,7 @@ export async function deleteRecordAction(
     await auth.supabase.storage.from(STORAGE_BUCKET).remove([storagePath]);
   }
 
-  revalidatePath("/admin");
+  revalidateContentPaths();
   return { ok: true, message: "Entry deleted." };
 }
 
@@ -501,7 +506,7 @@ export async function setupMakautSemestersAction(): Promise<ActionState> {
     }
   }
 
-  revalidatePath("/admin");
+  revalidateContentPaths();
   return {
     ok: true,
     message: "MAKAUT · B.Tech CSE · Semesters 1–8 are ready! Now you can add subjects.",
